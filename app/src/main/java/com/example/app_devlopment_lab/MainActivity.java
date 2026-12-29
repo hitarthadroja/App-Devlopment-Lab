@@ -1,19 +1,24 @@
 package com.example.app_devlopment_lab;
 
-import android.content.SharedPreferences;
 import android.os.Bundle;
-import android.widget.*;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.TextView;
+import android.widget.Toast;
+import java.io.FileInputStream;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.example.app_devlopment_lab.R;
+import java.io.File;
+import java.io.FileOutputStream;
 
 public class MainActivity extends AppCompatActivity {
 
     EditText etName, etEmail, etAge, etCity, etCourse;
-    Button btnSave, btnRead, btnDelete;
+    Button btnInternal, btnExternal , btnReadInternal, btnReadExternal;
     TextView tvResult;
-
-    SharedPreferences sp;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -26,61 +31,98 @@ public class MainActivity extends AppCompatActivity {
         etCity = findViewById(R.id.etCity);
         etCourse = findViewById(R.id.etCourse);
 
-        btnSave = findViewById(R.id.btnSave);
-        btnRead = findViewById(R.id.btnRead);
-        btnDelete = findViewById(R.id.btnDelete);
-
+        btnInternal = findViewById(R.id.btnInternal);
+        btnExternal = findViewById(R.id.btnExternal);
+        btnReadInternal = findViewById(R.id.btnReadInternal);
+        btnReadExternal = findViewById(R.id.btnReadExternal);
         tvResult = findViewById(R.id.tvResult);
 
-        sp = getSharedPreferences("MyData", MODE_PRIVATE);
+        btnInternal.setOnClickListener(v -> {
+            String data = getData();
 
-        btnSave.setOnClickListener(v -> {
+            try {
+                FileOutputStream fos = openFileOutput("internal.txt", MODE_PRIVATE);
+                fos.write(data.getBytes());
+                fos.close();
 
-            SharedPreferences.Editor editor = sp.edit();
-
-            editor.putString("name", etName.getText().toString());
-            editor.putString("email", etEmail.getText().toString());
-            editor.putString("age", etAge.getText().toString());
-            editor.putString("city", etCity.getText().toString());
-            editor.putString("course", etCourse.getText().toString());
-
-            editor.apply();
-
-            Toast.makeText(this, "Data Saved Successfully",
-                    Toast.LENGTH_SHORT).show();
+                tvResult.setText("Internal Storage Saved Successfully...");
+                Toast.makeText(this, "Saved in Internal Storage", Toast.LENGTH_SHORT).show();
+            }
+            catch (Exception e) {
+                tvResult.setText("Internal Storage Error...");
+            }
         });
 
+        btnExternal.setOnClickListener(v -> {
+            String data = getData();
 
-        btnRead.setOnClickListener(v -> {
+            try {
+                File directory = getExternalFilesDir(null);
 
-            String name = sp.getString("name", "No Data");
-            String email = sp.getString("email", "No Data");
-            String age = sp.getString("age", "No Data");
-            String city = sp.getString("city", "No Data");
-            String course = sp.getString("course", "No Data");
+                File file = new File(directory, "external.txt");
 
-            tvResult.setText("Name: " + name + "\nEmail: " + email + "\nAge: " + age + "\nCity: " + city + "\nCourse: " + course
-            );
+                FileOutputStream fos = new FileOutputStream(file);
+                fos.write(data.getBytes());
+                fos.close();
+
+                tvResult.setText("External Storage Saved Successfully\n\n");
+                Toast.makeText(this, "Saved in External Storage", Toast.LENGTH_SHORT).show();
+            }
+            catch (Exception e) {
+                tvResult.setText("External Storage Error");
+            }
         });
 
+        btnReadInternal.setOnClickListener(v ->{
+            try {
+                FileInputStream fis = openFileInput("internal.txt");
+                BufferedReader br = new BufferedReader(new InputStreamReader(fis));
 
-        btnDelete.setOnClickListener(v -> {
+                StringBuilder data = new StringBuilder();
+                String line;
 
-            SharedPreferences.Editor editor = sp.edit();
+                while ((line = br.readLine()) != null)
+                    data.append(line).append("\n");
 
-            editor.clear();
-            editor.apply();
+                br.close();
+                tvResult.setText(data.toString());
 
-            etName.setText("");
-            etEmail.setText("");
-            etAge.setText("");
-            etCity.setText("");
-            etCourse.setText("");
-
-            tvResult.setText("Data Deleted");
-
-            Toast.makeText(this, "Data Deleted Successfully",
-                    Toast.LENGTH_SHORT).show();
+            }
+            catch (Exception e) {
+                tvResult.setText("File not found");
+            }
         });
+
+        btnReadExternal.setOnClickListener(v->{
+            try {
+                File file = new File(getExternalFilesDir(null), "external.txt");
+                FileInputStream fis = new FileInputStream(file);
+
+                BufferedReader br = new BufferedReader(new InputStreamReader(fis));
+
+                StringBuilder data = new StringBuilder();
+                String line;
+
+                while ((line = br.readLine()) != null)
+                    data.append(line).append("\n");
+
+                br.close();
+                tvResult.setText(data.toString());
+
+            }
+            catch (Exception e) {
+                tvResult.setText("File not found");
+                }
+        });
+    }
+    private String getData() {
+
+        String name = etName.getText().toString();
+        String email = etEmail.getText().toString();
+        String age = etAge.getText().toString();
+        String city = etCity.getText().toString();
+        String course = etCourse.getText().toString();
+
+        return "Name: " + name + "\nEmail: " + email + "\nAge: " + age + "\nCity: " + city + "\nCourse: " + course;
     }
 }

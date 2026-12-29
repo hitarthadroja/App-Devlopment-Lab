@@ -12,7 +12,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Shared Preferences"
+            android:text="Internal and External Storage"
             android:textSize="25sp"
             android:textStyle="bold"
             android:gravity="center"
@@ -51,22 +51,30 @@
             android:hint="Enter Course"/>
 
         <Button
-            android:id="@+id/btnSave"
+            android:id="@+id/btnInternal"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Save Data"/>
+            android:text="Save in Internal Storage"
+            android:layout_marginTop="20dp" />
 
         <Button
-            android:id="@+id/btnRead"
+            android:id="@+id/btnExternal"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Retrieve Data"/>
+            android:text="Save in External Storage"
+            android:layout_marginTop="10dp" />
 
         <Button
-            android:id="@+id/btnDelete"
+            android:id="@+id/btnReadInternal"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Delete Data"/>
+            android:text="Read Internal Storage"/>
+
+        <Button
+            android:id="@+id/btnReadExternal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Read External Storage"/>
 
         <TextView
             android:id="@+id/tvResult"
@@ -77,4 +85,5 @@
             android:layout_marginTop="15dp"/>
 
     </LinearLayout>
+
 </ScrollView>
